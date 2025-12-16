@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #login-container button {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px 0;
+        font-size: 18px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      #login-container button:hover {
+        background-color: #0056b3;
+      }
+
+      #result {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      #timer {
+        font-size: 20px;
+        color: red;
+        font-weight: bold;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 900;
+        color: #000000;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        color: #333333;
+      }
+
+      #next-button {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 10px 20px;
+        font-weight: 900;
+      }
+
+      .correct-answer {
+        color: green;
+        font-weight: 900;
+      }
+
+      .wrong-answer {
+        color: red;
+        font-weight: 900;
+      }
+
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+
+      ul li {
+        margin-bottom: 15px;
+        background-color: #f0f4f8;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+      }
+
+      #result h2,
+      #result h3,
+      #result p {
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+        text-align: right;
+      }
+
+      #retry-button {
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزى</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()">🚀 دخول</button>
+    </div>
+
+    <div class="hidden" id="quiz">
+      <div id="timer">5:00</div>
+      <div id="question-info">السؤال 1 من 20</div>
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" onclick="nextQuestion(event)" type="button">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div class="hidden" id="result"></div>
+
+    <script>
+      const questions = [
+        {
+          question: "أي مما يلي يُعد لغة وصفيّة (Markup Language)؟",
+          options: ["Python", "JavaScript", "HTML", "C++"],
+          answer: "HTML",
+          explanation: "HTML لغة وصفية تُستخدم لبناء الهيكل العام لصفحة الويب.",
+        },
+        {
+          question: "أي لغة تُستخدم لتنفيذ أوامر تفاعلية داخل صفحات الويب؟",
+          options: ["CSS", "JavaScript", "HTML", "SQL"],
+          answer: "JavaScript",
+          explanation:
+            "JavaScript هي لغة البرمجة المسؤولة عن التفاعل والمنطق داخل المتصفح.",
+        },
+        {
+          question: "أي من اللغات التالية تُستخدم للتعامل مع قواعد البيانات؟",
+          options: ["SQL", "CSS", "PHP", "Java"],
+          answer: "SQL",
+          explanation: "SQL هي اللغة الأساسية لاستعلام وإدارة قواعد البيانات.",
+        },
+        {
+          question: "لغة CSS وظيفتها الأساسية هي:",
+          options: [
+            "تنفيذ أوامر منطقية",
+            "إنشاء قواعد بيانات",
+            "تنسيق صفحة الويب",
+            "تشغيل السيرفر",
+          ],
+          answer: "تنسيق صفحة الويب",
+          explanation: "CSS تتحكم في الألوان والخطوط والمسافات وشكل الصفحة.",
+        },
+        {
+          question: "أي لغة تُعد لغة من جانب الخادم (Server-side)؟",
+          options: ["PHP", "HTML", "CSS", "JavaScript"],
+          answer: "PHP",
+          explanation:
+            "PHP تُنفذ على السيرفر وتُستخدم لمعالجة البيانات قبل عرضها.",
+        },
+
+        //--------------------------
+        //       صح و خطأ
+        //--------------------------
+
+        {
+          question: "HTML تعتبر لغة برمجة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "HTML لغة وصفية وليست لغة برمجة لأنها لا تنفذ أوامر.",
+        },
+        {
+          question: "JavaScript تعمل داخل المتصفح افتراضيًا.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "JavaScript تعمل على المتصفح مباشرة دون الحاجة لسيرفر.",
+        },
+        {
+          question: "SQL تُستخدم لتنسيق شكل صفحات الويب.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "SQL لغة قواعد بيانات ولا علاقة لها بتنسيق الصفحات.",
+        },
+        {
+          question: "CSS تتحكم في شكل الصفحة من حيث الألوان والمسافات.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "CSS هي اللغة المسؤولة عن تصميم وتنسيق الصفحة.",
+        },
+        {
+          question: "Python تُعد لغة منخفضة المستوى.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "Python لغة عالية المستوى وسهلة القراءة.",
+        },
+
+        {
+          question: "لغة Python تُستخدم في أي مجال بشكل واسع؟",
+          options: [
+            "تصميم الصفحات",
+            "الذكاء الاصطناعي",
+            "إدارة الشبكات فقط",
+            "تشغيل السيرفر",
+          ],
+          answer: "الذكاء الاصطناعي",
+          explanation:
+            "Python تُعد من أقوى اللغات المستخدمة في الذكاء الاصطناعي وتعلم الآلة.",
+        },
+        {
+          question: "أي لغة تُعتبر منخفضة المستوى؟",
+          options: ["Java", "Python", "Assembly", "C#"],
+          answer: "Assembly",
+          explanation: "لغة التجميع Assembly قريبة جدًا من لغة الآلة.",
+        },
+        {
+          question: "أي لغة تُستخدم لإنشاء تطبيقات iOS؟",
+          options: ["Swift", "PHP", "HTML", "CSS"],
+          answer: "Swift",
+          explanation: "Swift هي اللغة الأساسية لتطوير تطبيقات Apple.",
+        },
+        {
+          question: "CSS اختصار لـ:",
+          options: [
+            "Creative Style System",
+            "Coded Style Sheet",
+            "Cascading Style Sheets",
+            "Color Styling System",
+          ],
+          answer: "Cascading Style Sheets",
+          explanation:
+            "CSS اختصار لـ Cascading Style Sheets وتعني صفحات الأنماط المتتالية.",
+        },
+        {
+          question: "أي لغة مسؤولة عن الهيكل Structure في صفحة الويب؟",
+          options: ["CSS", "JavaScript", "HTML", "SQL"],
+          answer: "HTML",
+          explanation: "HTML مسؤولة عن الهيكل الرئيسي للصفحة.",
+        },
+        {
+          question: "أي لغة من التالية تُستخدم لتطوير ألعاب عالية الأداء؟",
+          options: ["C++", "HTML", "CSS", "SQL"],
+          answer: "C++",
+          explanation:
+            "C++ تُستخدم في الألعاب لأنها سريعة وتتعامل مباشرة مع العتاد.",
+        },
+        {
+          question: "أي لغة تُعد من لغات البرمجة الكائنية؟",
+          options: ["HTML", "CSS", "Java", "SQL"],
+          answer: "Java",
+          explanation: "Java تعتمد على مفهوم الكائنات (OOP).",
+        },
+        {
+          question: "أي لغة من التالية تُعتبر لغة نصية Scripting؟",
+          options: ["Python", "C++", "Java", "Swift"],
+          answer: "Python",
+          explanation: "Python تُعد لغة Scripting لأنها تُنفذ سطرًا بسطر.",
+        },
+        {
+          question: "اللغة التي تُستخدم لعمل صفحات ديناميكية على الويب هي:",
+          options: ["PHP", "HTML", "CSS", "Word"],
+          answer: "PHP",
+          explanation:
+            "PHP تُستخدم لإنشاء مواقع ديناميكية تتعامل مع قواعد البيانات.",
+        },
+        {
+          question: "ما اللغة التي تُستخدم لتخزين البيانات واسترجاعها؟",
+          options: ["HTML", "SQL", "CSS", "JavaScript"],
+          answer: "SQL",
+          explanation: "SQL مُخصصة لقواعد البيانات.",
+        },
+        {
+          question: "أي لغة من التالية تُستخدم لبرمجة تطبيقات سطح المكتب؟",
+          options: ["C#", "CSS", "HTML", "SQL"],
+          answer: "C#",
+          explanation: "C# تُستخدم في تطوير تطبيقات Windows.",
+        },
+        {
+          question: "أي لغة من اللغات التالية هي لغة مترجمة Compiler-based؟",
+          options: ["Python", "JavaScript", "C++", "PHP"],
+          answer: "C++",
+          explanation: "C++ تحتاج إلى مترجم لتحويلها إلى لغة الآلة.",
+        },
+        {
+          question: "أي من التالي يُعد لغة برمجة عامة الاستخدام؟",
+          options: ["Python", "HTML", "CSS", "SQL"],
+          answer: "Python",
+          explanation:
+            "Python متعددة الاستخدامات مثل الذكاء الاصطناعي والويب والأتمتة.",
+        },
+        {
+          question: "JavaScript تُستخدم في:",
+          options: [
+            "تنسيق الصفحات",
+            "إنشاء قواعد البيانات",
+            "التفاعل داخل صفحات الويب",
+            "تشغيل نظام التشغيل",
+          ],
+          answer: "التفاعل داخل صفحات الويب",
+          explanation: "JavaScript مسؤولة عن الحركة والتفاعل داخل الصفحة.",
+        },
+        {
+          question: "لغة HTML تعتمد على نظام:",
+          options: [
+            "البرمجة",
+            "التنفيذ المباشر",
+            "الوسوم Tags",
+            "الأوامر النصية",
+          ],
+          answer: "الوسوم Tags",
+          explanation: "HTML تعتمد على الوسوم لتحديد مكونات الصفحة.",
+        },
+
+        //-----------------------------------
+        //      أسئلة صح وخطأ إضافية
+        //-----------------------------------
+        {
+          question: "لغة C++ أسرع من Python.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "C++ لغة مترجمة وسريعة جدًا مقارنة بـ Python.",
+        },
+        {
+          question: "JavaScript لا يمكن تشغيلها على الخادم أبدًا.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "JavaScript يمكن تشغيلها على الخادم باستخدام Node.js.",
+        },
+        {
+          question: "HTML تستخدم لإنشاء قواعد البيانات.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "HTML تُستخدم لبناء الصفحات فقط.",
+        },
+        {
+          question: "CSS لا يمكنها تغيير لون النص.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "CSS يمكنها تغيير الألوان والخطوط والتنسيقات بالكامل.",
+        },
+        {
+          question: "SQL يمكن استخدامها لحذف بيانات من قاعدة البيانات.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "SQL تحتوي أوامر مثل DELETE وUPDATE.",
+        },
+        {
+          question: "Assembly أسهل من Python.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "Assembly صعبة جدًا لأنها قريبة من لغة الآلة.",
+        },
+        {
+          question: "Java لغة كائنية وتدعم الوراثة.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "Java تعتمد على Concepts مثل الوراثة والكائنات.",
+        },
+        {
+          question: "CSS يمكنها إنشاء قواعد منطقية مثل if و else.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "CSS لغة تنسيق فقط ولا تحتوي شروط أو منطق.",
+        },
+        {
+          question: "Python تُعتبر لغة سهلة للمتعلمين الجدد.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "Python بسيطة وقريبة من اللغة الطبيعية.",
+        },
+        {
+          question: "PHP لا يمكنها التعامل مع قواعد البيانات.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "PHP تدعم MySQL وPostgreSQL وغيرها.",
+        },
+        {
+          question: "ما المقصود بلغة الآلة؟",
+          options: [
+            "لغة قريبة من الإنسان",
+            "لغة تتكون من 0 و 1",
+            "لغة تصميم مواقع",
+            "لغة تعمل على المتصفح",
+          ],
+          answer: "لغة تتكون من 0 و 1",
+          explanation:
+            "لغة الآلة هي اللغة التي يفهمها المعالج مباشرة وتتكون من ثنائيات 0 و 1.",
+        },
+        {
+          question: "لغة الآلة تُعد:",
+          options: [
+            "عالية المستوى",
+            "سهلة القراءة",
+            "منخفضة المستوى",
+            "لغة ويب",
+          ],
+          answer: "منخفضة المستوى",
+          explanation:
+            "لغة الآلة هي أخفض مستوى لغوي لأنها تتعامل مباشرة مع العتاد.",
+        },
+        {
+          question: "البرنامج المكتوب بلغة الآلة:",
+          options: [
+            "سهل الفهم للبشر",
+            "يحتاج مترجم Interpreter",
+            "يحتاج Compiler",
+            "يعمل مباشرة على المعالج",
+          ],
+          answer: "يعمل مباشرة على المعالج",
+          explanation: "الكمبيوتر ينفذ أوامر لغة الآلة مباشرة بدون ترجمة.",
+        },
+        {
+          question: "أي مما يلي يمثل لغة الآلة؟",
+          options: [
+            "print('Hello')",
+            "<h1>Hello</h1>",
+            "10101100",
+            "color: red",
+          ],
+          answer: "10101100",
+          explanation: "لغة الآلة تعتمد على الأرقام الثنائية فقط.",
+        },
+        {
+          question: "عيب أساسي من عيوب لغة الآلة:",
+          options: [
+            "سهلة جدًا",
+            "بطيئة",
+            "صعبة القراءة والكتابة",
+            "لا تعمل على الأجهزة",
+          ],
+          answer: "صعبة القراءة والكتابة",
+          explanation: "لأنها تتكون من أصفار ووحدات يصعب فهمها على الإنسان.",
+        },
+        {
+          question: "لغة الآلة تعتمد على:",
+          options: [
+            "الوسوم Tags",
+            "الثنائيات Binary",
+            "التنسيق Style",
+            "البرمجة الكائنية",
+          ],
+          answer: "الثنائيات Binary",
+          explanation: "كل الأوامر تُترجم إلى 0 و 1.",
+        },
+        {
+          question: "المعالج CPU يفهم:",
+          options: ["لغة Python", "لغة Java", "لغة HTML", "لغة الآلة فقط"],
+          answer: "لغة الآلة فقط",
+          explanation:
+            "أي لغة برمجة في النهاية تتحول إلى Machine Code ليتم تنفيذها.",
+        },
+        {
+          question: "ما علاقة لغة التجميع Assembly بلغة الآلة؟",
+          options: [
+            "أبعد منها",
+            "نفسها بالضبط",
+            "شكل أبسط من لغة الآلة",
+            "لغة خاصة بالويب",
+          ],
+          answer: "شكل أبسط من لغة الآلة",
+          explanation:
+            "Assembly هي كتابة مفهومة نسبيًا يتحول كل سطر فيها إلى أمر في لغة الآلة.",
+        },
+        {
+          question: "البرنامج المكتوب بـ Assembly يتحول إلى:",
+          options: ["HTML", "Java", "لغة الآلة", "CSS"],
+          answer: "لغة الآلة",
+          explanation: "Assembler هو الذي يحول Assembly إلى Machine Code.",
+        },
+        {
+          question: "أي من التالي يعتبر أقرب لغة للمعالج؟",
+          options: ["Java", "C++", "Python", "Machine Language"],
+          answer: "Machine Language",
+          explanation: "لغة الآلة هي اللغة التي تعمل مباشرة على العتاد.",
+        },
+
+        //-----------------------------------
+        //     صح وخطأ — لغة الآلة
+        //-----------------------------------
+
+        {
+          question: "لغة الآلة تُكتب بالأرقام الثنائية فقط.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "لغة الآلة تعتمد على 0 و 1.",
+        },
+        {
+          question: "لغة الآلة سهلة الفهم للإنسان.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "هي أصعب لغة على المبرمج لأنها رموز ثنائية.",
+        },
+        {
+          question: "جميع اللغات في النهاية تتحول إلى لغة الآلة.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "المعالج لا يفهم إلا 0 و 1، لذا كل لغة تُترجم لها.",
+        },
+        {
+          question: "يمكن تنفيذ لغة Python بدون ترجمتها للآلة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "كل لغة تُترجم في النهاية للآلة حتى لو عبر Interpreter.",
+        },
+        {
+          question: "لغة Assembly أعلى من لغة الآلة بدرجة واحدة.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "Assembly تُعتبر لغة منخفضة لكنها أعلى قليلًا لأنها تُكتب بأوامر مفهومة.",
+        },
+        {
+          question: "لغة HTML تتحول مباشرة إلى لغة الآلة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "HTML لغة وصفية ولا تُترجم للآلة لأنها ليست لغة برمجة.",
+        },
+        {
+          question: "أوامر لغة الآلة تختلف من معالج لآخر.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "Machine Code خاص بكل نوع معالج (Intel / ARM...).",
+        },
+        {
+          question: "كتابة البرامج بلغة الآلة أسرع وأسهل من اللغات الحديثة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "هي الأصعب على الإطلاق.",
+        },
+        {
+          question: "تعمل لغة الآلة بدون الحاجة لأي مترجم.",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "هي اللغة الأساسية للمعالج، لا تحتاج ترجمة.",
+        },
+        {
+          question: "لغة الآلة تُستخدم في أنظمة الذكاء الاصطناعي مباشرة.",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation:
+            "الذكاء الاصطناعي يعتمد على لغات عالية المستوى مثل Python.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLeft;
+      let userAnswers = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function shuffleQuestions() {
+        shuffle(questions);
+        questions.forEach((q) => shuffle(q.options));
+      }
+
+      function checkPassword() {
+        const passwordInput = document.getElementById("password").value;
+        const durationInput =
+          parseInt(document.getElementById("duration").value) || 10;
+        timeLeft = durationInput * 60;
+
+        if (passwordInput === "39223") {
+          shuffleQuestions();
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("quiz").classList.remove("hidden");
+          document.getElementById("result").classList.add("hidden");
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+          startTimer();
+        } else {
+          alert("🚫 المحاولة غير صحيحة! تأكد من كتابة كلمة السر بشكل دقيق.");
+        }
+      }
+
+      function loadQuestion() {
+        const questionContainer = document.getElementById("question-container");
+        questionContainer.innerHTML = `
+            <h2>${questions[currentQuestion].question}</h2>
+            ${questions[currentQuestion].options
+              .map(
+                (option) => `
+              <label>
+                <input type="radio" name="option" value="${option}" />
+                ${
+                  option === questions[currentQuestion].answer
+                    ? `<span class="correct">${option}</span>`
+                    : option
+                }
+              </label><br>
+            `
+              )
+              .join("")}
+          `;
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختر إجابة.");
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }
+
+      function showResults(timeUp = false) {
+        document.getElementById("quiz").classList.add("hidden");
+        const resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        const percent = ((score / questions.length) * 100).toFixed(1);
+
+        let feedback = "";
+        if (percent == 100) {
+          feedback = "أنت بطل! برافو عليك 👏";
+        } else if (percent >= 80) {
+          feedback = "ممتاز! واضح إنك مذاكر كويس 💪";
+        } else if (percent >= 60) {
+          feedback = "كويس، بس محتاج تراجع شوية 🙂";
+        } else if (percent >= 40) {
+          feedback = "راجع الدروس تاني وحاول تركز أكتر 📚";
+        } else {
+          feedback = "ابدأ من الأول وراجع كويس، شد حيلك! 💡";
+        }
+
+        let warningMsg = "";
+        if (timeUp && currentQuestion < questions.length) {
+          warningMsg = `
+              <p style="color: red;">⏰ انتهى الوقت قبل إكمال جميع الأسئلة.</p>
+              <p>في المرة الجاية حاول تحل الأسئلة بشكل أسرع علشان تلحق تكمل 💡</p>
+            `;
+        }
+
+        let review = "<h3>مراجعة الإجابات:</h3><ul>";
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const correct = q.answer;
+          const isCorrect = ua === correct;
+          review += `
+              <li>
+                <strong>السؤال ${i + 1}:</strong> ${q.question}<br>
+                إجابتك: <span class="${
+                  isCorrect ? "correct-answer" : "wrong-answer"
+                }">${ua}</span><br>
+                الإجابة الصحيحة: <span class="correct-answer">${correct}</span><br>
+                <strong>التفسير:</strong> ${q.explanation || "لا يوجد تفسير."}
+              </li>
+            `;
+        });
+        review += "</ul>";
+
+        resultDiv.innerHTML = `
+            ${warningMsg}
+            <h2>نتيجة الاختبار</h2>
+            <p>${score} من ${questions.length} | النسبة: ${percent}%</p>
+            <p>${feedback}</p>
+            ${review}
+            <button id="retry-button" onclick="location.reload()">إعادة المحاولة</button>
+          `;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById("timer").textContent = `${minutes}:${
+            seconds < 10 ? "0" : ""
+          }${seconds}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("انتهى الوقت!");
+            showResults(true);
+          }
+        }, 1000);
+      }
+
+      document
+        .getElementById("quizForm")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            nextQuestion(event);
+          }
+        });
+    </script>
+  </body>
+</html>
